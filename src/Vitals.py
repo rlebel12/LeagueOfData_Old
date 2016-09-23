@@ -2,6 +2,7 @@
 Contains core functions for LeagueOfData application
 """
 
+import ssl
 import requests
 import json
 import os
@@ -72,7 +73,12 @@ def getURL(url):
     global minBuffer
     global secBuffer
     #checkRateLimits()  # Using HTTP headers instead
-    response = requests.get(url)
+    #certPath = '/etc/ssl/certs/DigiCert_High_Assurance_EV_Root_CA.pem'
+    try:
+        response = requests.get(url)
+    except requests.exceptions.SSLError:
+        print("SSL error encountered.  Verification off.")
+        response = requests.get(url, verify=False)
     totalCalls += 1
 
     #Double-checking rate limits using HTTP headers
