@@ -49,7 +49,7 @@ def getRanksFromLeague(region, player):
 
         # Prepare for threading
         threads = []
-        arrs = threader(10,each['entries'])
+        arrs = threader(5,each['entries'])
         print("Creating threads to get player ranks in PID " + str(os.getpid()))
         for each in arrs:
             t = threading.Thread(target=updatePlayerRank, args=(each, player, found, queue, tier, baseRegion))
