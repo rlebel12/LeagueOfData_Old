@@ -2,6 +2,7 @@
 Contains core functions for LeagueOfData application
 """
 
+import urllib3
 import requests
 import json
 import os
@@ -13,6 +14,8 @@ import numpy as np
 import threading
 import multiprocessing
 from pathlib import Path, PurePath
+
+urllib3.disable_warnings()
 
 CURRENT_SEASON = 'PRESEASON2017'
 CURRENT_PATCH_MAJOR = 7
@@ -38,6 +41,8 @@ except IOError: #For Linux
    f = open(secretDir+'/KEY.txt', 'r')
    KEY = f.read()
    f.close()
+
+
 
 # Object containing circular buffers used for respecting rate limits
 class rateLimits:

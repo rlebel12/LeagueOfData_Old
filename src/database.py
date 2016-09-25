@@ -33,7 +33,6 @@ def connect():
 def execute(*args):
     crs = args[0]
     query = args[1]
-    print("Query: " + query)
     try:
         if len(args) > 2:
             crs.execute(query, args[2])
