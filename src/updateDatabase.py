@@ -1,0 +1,182 @@
+from Vitals import *
+from database import *
+
+#Updates every summoner that has not been updated in a week
+def updateSumm(playerID, region):
+    db = connect()
+    print("done")
+    crs = db.cursor()
+
+    query = '''
+    SELECT * FROM players
+    WHERE playerID = %s, playerRegion = %s
+    '''
+
+    update = '''
+    UPDATE players
+    SET playerTier = %s, playerDivision = %s, playerName = %s
+    WHERE playerID = %s AND playerRegion = %s
+    '''
+
+    crs.execute(query,(playerID, region))
+    temp = crs.fetchall()
+    for each in temp:
+        id = each['playerID']
+        tier, division = getPlayerRank(id,region)
+        name = each['playerName'].encode('utf-8')
+        if tier in ['CHALLENGER','MASTER']: pass
+        print("Updating " + str(name) + ", ID: " + str(id) + ": " + tier)
+        crs.execute(update,(tier,division,name,id,region))
+
+    crs.close()
+    db.close()
+
+def updateSumms(region):
+    db = connect()
+    crs = db.cursor()
+
+    select = '''
+    SELECT playerID FROM players WHERE DATEDIFF(current_date(), lastUpdated) > 7 AND playerRegion = %s ORDER BY DATEDIFF(current_date(), lastUpdated) ASC;
+    '''
+
+    update = '''
+    UPDATE players
+    SET playerTier = %s, playerDivision = %s, playerName = %s, lastUpdated = CURRENT_TIMESTAMP
+    WHERE playerID = %s AND playerRegion = %s
+    '''
+
+    crs.execute(select,(region))
+    summs = crs.fetchall()
+    for each in summs:
+        id = int(each['playerID'])
+        print("Updating player " + str(id))
+        #print("Old data for " + each['playerName'] + ": " + each['playerTier'] + " " + each['playerDivision'])
+        name, tier, div = getPlayerInfo(id, region)
+        print("New data for " + name + ": " + tier + " " + div + "\n")
+        crs.execute(update,(tier,div,name,id,region))
+    crs.close()
+    db.close()
+
+#Clears old Master/Challenger entries, updates summoners already in table who are now M/C, then adds remaining M/C
+def updateTopSumms(region):
+    db = connect()
+    crs = db.cursor()
+    updated = 0
+    added = 0
+
+    delete = '''
+    DELETE FROM players
+    WHERE (playerTier = 'CHALLENGER' OR playerTier = 'MASTER') AND playerRegion = %s;
+    '''
+
+    add = '''
+    INSERT INTO players(playerID, playerName, playerTier, playerRegion, playerDivision) VALUES (%s, %s, %s, %s, 'I')
+    '''
+
+    update = '''
+    UPDATE players
+    SET playerTier = %s, playerName = %s, playerDivision = 'I'
+    WHERE playerID = %s
+    '''
+
+    print("Updating " + region + "...")
+    print("Clearing old challengers and masters.")
+    crs.execute(delete,(region))
+    allSummoners = getSumms(crs, region)
+    masters = getURL("https://" + region + ".api.pvp.net/api/lol/" + region + "/v2.5/league/master?type=RANKED_SOLO_5x5&api_key=" + KEY).json()
+    for each in masters['entries']:
+        tier = 'MASTER'
+        name = each['playerOrTeamName']
+        id = int(each['playerOrTeamId'])
+        if id in allSummoners:
+            crs.execute(update,(tier, name, id))
+            updated+=1
+        else:
+            allSummoners.append(id)
+            crs.execute(add,(id, name, tier, region))
+            added+=1
+    print("Masters updated: " + str(updated))
+    print("Masters added: " + str(added))
+    updated = added = 0
+    challengers = getURL("https://" + region + ".api.pvp.net/api/lol/" + region + "/v2.5/league/challenger?type=RANKED_SOLO_5x5&api_key=" + KEY).json()
+    for each in challengers['entries']:
+        tier = 'CHALLENGER'
+        name = each['playerOrTeamName']
+        id = int(each['playerOrTeamId'])
+        if id in allSummoners:
+            crs.execute(update,(tier, name, id))
+            updated+=1
+        else:
+            allSummoners.append(id)
+            crs.execute(add,(id, name, tier, region))
+            added+=1
+    print("Challengers updated: " + str(updated))
+    print("Challengers added: " + str(added))
+    crs.close()
+    db.close()
+
+
+def getCharacterTuples():
+    db = connect()
+    crs = db.cursor()
+
+    query = '''
+    SELECT matchKey, characterName FROM champMatchData
+    ORDER BY matchKey'''
+
+    crs.execute(query)
+    results = crs.fetchall()
+    crs.close()
+    db.close()
+    return results
+
+def getHeraldEntities():
+    db = connect()
+    crs = db.cursor()
+
+    query = '''
+    SELECT matchKey FROM winlossheraldtracker
+    ORDER BY matchKey'''
+
+    crs.execute(query)
+    results = crs.fetchall()
+    crs.close()
+    db.close()
+    resultlist = []
+    for each in results:
+        resultlist.append(each['matchKey'])
+    return resultlist
+
+def getWardKeys():
+    db = connect()
+    crs = db.cursor()
+
+    query = '''
+    SELECT matchKey FROM wardWR
+    ORDER BY matchKey'''
+
+    crs.execute(query)
+    results = crs.fetchall()
+    crs.close()
+    db.close()
+    resultlist = []
+    for each in results:
+        resultlist.append(each['matchKey'])
+    return resultlist
+
+def getHeraldKeys():
+    db = connect()
+    crs = db.cursor()
+
+    query = '''
+    SELECT matchKey FROM heraldWR
+    ORDER BY matchKey'''
+
+    crs.execute(query)
+    results = crs.fetchall()
+    crs.close()
+    db.close()
+    resultlist = []
+    for each in results:
+        resultlist.append(each['matchKey'])
+    return resultlist

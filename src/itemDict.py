@@ -1,0 +1,20 @@
+import json
+import requests
+from Vitals import *
+
+def main():
+    url = "https://global.api.pvp.net/api/lol/static-data/na/v1.2/item?api_key=" + KEY
+    response = getURL(url).json()
+    path = str(Path(os.getcwd()).parent) + "\data"
+    nameToId = {}
+    idToName = {}
+    for each in response['data']:
+        try:
+            itemName = response['data'][each]['name']
+            nameToId[itemName] = each
+            idToName[each] = itemName
+        except KeyError: pass
+    saveFile(path, "itemNameToId", "json", nameToId)
+    saveFile(path, "itemIdToName", "json", idToName)
+
+main()
