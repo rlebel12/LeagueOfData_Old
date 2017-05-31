@@ -20,14 +20,14 @@ CURRENT_PATCH_MINOR = 10
 CURRENT_TIMESTAMP = "1495026000000" # Epoch milliseconds of above patch start time
 
 # Protecting key from being published
-keyDir = str(Path(os.getcwd()).parent.parent) + '\\KEY.txt'
+#keyDir = str(Path(os.getcwd()).parent.parent) + '\\KEY.txt'
+secretDir = str(Path(os.getcwd()).parent.parent)
 try:
-   f = open(keyDir, 'r')
+   f = open(secret+'\\KEY.txt', 'r')
    KEY = f.read()
    f.close()
 except IOError: #For Linux
-   keyDir = '/home/pi/KEY.txt'
-   f = open(keyDir, 'r')
+   f = open(secret+'/KEY.txt', 'r')
    KEY = f.read()
    f.close()
 
