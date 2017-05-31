@@ -23,11 +23,11 @@ CURRENT_TIMESTAMP = "1495026000000" # Epoch milliseconds of above patch start ti
 #keyDir = str(Path(os.getcwd()).parent.parent) + '\\KEY.txt'
 secretDir = str(Path(os.getcwd()).parent.parent)
 try:
-   f = open(secret+'\\KEY.txt', 'r')
+   f = open(secretDir+'\\KEY.txt', 'r')
    KEY = f.read()
    f.close()
 except IOError: #For Linux
-   f = open(secret+'/KEY.txt', 'r')
+   f = open(secretDir+'/KEY.txt', 'r')
    KEY = f.read()
    f.close()
 
