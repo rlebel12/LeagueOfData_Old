@@ -4,7 +4,14 @@ import requests
 from Vitals import *
 from pathlib import Path, PurePath
 
-def main1():
+def test():
+    path = str(Path(os.getcwd()).parent) + '\data'
+    champs = loadJSON(path, "champIdToName")
+    x = input("Enter Champ ID: ")
+    print(champs[x])
+    print(type(champs[x]))
+
+if __name__ == '__main__':
     url = "https://global.api.pvp.net/api/lol/static-data/na/v1.2/champion?api_key=" + KEY
     response = getURL(url).json()
     path = str(Path(os.getcwd()).parent) + "\data"
@@ -16,12 +23,4 @@ def main1():
     saveFile(path, "champNameToId", "json", nameToId)
     saveFile(path, "champIdToName", "json", idToName)
 
-def main2():
-    path = str(Path(os.getcwd()).parent) + '\data'
-    champs = loadJSON(path, "champIdToName")
-    x = input("Enter Champ ID: ")
-    print(champs[x])
-    print(type(champs[x]))
-
-main1()
-main2()
+    test()
