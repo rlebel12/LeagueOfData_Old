@@ -15,7 +15,7 @@ def updatePlayerRank(summList, player, found, queue, tier, baseRegion):
             queue.put(found)
         name = entry['playerOrTeamName']
 
-        # Champion mastery stats
+        # Champion mastery stats, not currently in use, but functional
         '''url = "https://" + baseRegion + ".api.riotgames.com/championmastery/location/" + region + "/player/" + playerID + "/champions?api_key=" + KEY
         masteryData = getURL(url).json()
         keys = ['chestGranted','championPoints','playerId','championPointsUntilNextLevel','championPointsSinceLastLevel','lastPlayTime','tokensEarned']

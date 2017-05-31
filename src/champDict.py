@@ -1,8 +1,10 @@
-import json
-import os,sys,inspect
-import requests
+"""
+Creates two dictionaries located in the bin/ directory mapping championIDs to champion names
+"""
+
+import inspect
+
 from Vitals import *
-from pathlib import Path, PurePath
 
 def test():
     path = str(Path(os.getcwd()).parent) + '\data'

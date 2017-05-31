@@ -1,4 +1,6 @@
-# Contains core functions for LeagueOfData application
+"""
+Contains core functions for LeagueOfData application
+"""
 
 import requests
 import json
@@ -10,7 +12,7 @@ import sys
 import numpy as np
 import threading
 import multiprocessing
-from pathlib import Path
+from pathlib import Path, PurePath
 
 CURRENT_SEASON = 'PRESEASON2017'
 CURRENT_PATCH_MAJOR = 7
@@ -132,10 +134,10 @@ def loadJSON(directory, file):
         data = json.load(file)
         return data
 
-def getChampIDDict():
+def getChampIdToNameDict():
     return loadJSON(str(Path(os.getcwd()).parent) + "\data", 'champIdToName')
 
-def getIDChampDict():
+def getChampNameToIdDict():
     return loadJSON(str(Path(os.getcwd()).parent) + "\data", 'champNameToId')
 
 # Prepares groups of variables for threading (or multiprocessing)
@@ -152,6 +154,6 @@ def threader(numThreads, arrayToSplit):
         i+=1
     return arrs
 
-champMasterList = ['Xayah', 'Rakan', 'Aatrox', 'Ahri', 'Akali', 'Alistar', 'Amumu', 'Anivia', 'Annie', 'Ashe', 'Aurelion Sol', 'Azir', 'Bard', 'Blitzcrank', 'Brand', 'Braum', 'Caitlyn', 'Camille', 'Cassiopeia', "Cho'Gath", 'Corki', 'Darius', 'Diana', 'Dr. Mundo', 'Draven', 'Ekko', 'Elise', 'Evelynn', 'Ezreal', 'Fiddlesticks', 'Fiora', 'Fizz', 'Galio', 'Gangplank', 'Garen', 'Gnar', 'Gragas', 'Graves', 'Hecarim', 'Heimerdinger', 'Illaoi', 'Irelia', 'Ivern', 'Janna', 'Jarvan IV', 'Jax', 'Jayce', 'Jhin', 'Jinx', 'Kalista', 'Karma', 'Karthus', 'Kassadin', 'Katarina', 'Kayle', 'Kennen', "Kha'Zix", 'Kindred', 'Kled', "Kog'Maw", 'LeBlanc', 'Lee Sin', 'Leona', 'Lissandra', 'Lucian', 'Lulu', 'Lux', 'Malphite', 'Malzahar', 'Maokai', 'Master Yi', 'Miss Fortune', 'Mordekaiser', 'Morgana', 'Nami', 'Nasus', 'Nautilus', 'Nidalee', 'Nocturne', 'Nunu', 'Olaf', 'Orianna', 'Pantheon', 'Poppy', 'Quinn', 'Rammus', "Rek'Sai", 'Renekton', 'Rengar', 'Riven', 'Rumble', 'Ryze', 'Sejuani', 'Shaco', 'Shen', 'Shyvana', 'Singed', 'Sion', 'Sivir', 'Skarner', 'Sona', 'Soraka', 'Swain', 'Syndra', 'Tahm Kench', 'Taliyah', 'Talon', 'Taric', 'Teemo', 'Thresh', 'Tristana', 'Trundle', 'Tryndamere', 'Twisted Fate', 'Twitch', 'Udyr', 'Urgot', 'Varus', 'Vayne', 'Veigar', "Vel'Koz", 'Vi', 'Viktor', 'Vladimir', 'Volibear', 'Warwick', 'Wukong', 'Xerath', 'Xin Zhao', 'Yasuo', 'Yorick', 'Zac', 'Zed', 'Ziggs', 'Zilean', 'Zyra']
+champMasterList = getChampNameToIdDict().keys()
 
 # ID for Cryce: 24137697

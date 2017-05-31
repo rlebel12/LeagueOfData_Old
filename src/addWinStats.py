@@ -1,3 +1,6 @@
+"""
+This module is responsible for the data aggregation component of the application.
+"""
 from Vitals import *
 from database import *
 import updateDatabase as updb
@@ -65,7 +68,7 @@ def getStats(id, region):
                 print("Game is not on current patch.")
                 return -1, -1, -1
 
-            champDict = getChampIDDict()
+            champDict = getChampIdToNameDict()
             for each in response['participantIdentities']:
                 playerID = each['player']['summonerId']
                 part = each['participantId']
@@ -111,9 +114,7 @@ def getStats(id, region):
 # After retrieving data, parses out information to be used to track champion winrates.
 def addWinStats(matches, region):
     allStats = []
-    path = str(Path(os.getcwd()).parent) + '\data'
-    champsDict = loadJSON(path, "champIdToName")
-    IdDict = getIDChampDict()
+    champsDict = getChampIdToNameDict()
     wantedStatKeys = ['kills','deaths','assists','totalDamageDealtToChampions','largestMultiKill','largestKillingSpree','towerKills','totalTimeCrowdControlDealt','goldEarned','minionsKilled','neutralMinionsKilledTeamJungle','neutralMinionsKilledEnemyJungle','totalHeal','totalDamageTaken']
 
     db = connect()
@@ -243,7 +244,7 @@ def main(region):
     crs.close()
     db.close()
     procs = []
-    arrs = threader(4,summList)
+    arrs = threader(1,summList)
     for grouping in arrs:
         p = multiprocessing.Process(target=processWorker, args=(region, grouping,))
         procs.append(p)

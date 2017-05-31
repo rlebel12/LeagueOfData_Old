@@ -1,5 +1,7 @@
-import json
-import requests
+"""
+Creates two dictionaries located in the bin/ directory mapping itemIDs to item names
+"""
+
 from Vitals import *
 
 if __name__ == '__main__'::

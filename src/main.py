@@ -1,11 +1,11 @@
-# Basic interface for performing application functions
+"""
+Basic interface for performing application functions
+"""
 
 from Vitals import *
 from database import *
-import createGraphs as cg
 import updateDatabase as updb
 import addWinStats
-import addHerald
 
 # Used for the counting option listed below
 def count():

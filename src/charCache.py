@@ -1,4 +1,9 @@
+"""
+Fills out charCache table with data summaries for use when clients make requests for champion data
+"""
+
 import pymysql
+
 from Vitals import *
 from database import *
 
