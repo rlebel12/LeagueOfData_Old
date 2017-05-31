@@ -22,6 +22,12 @@ CURRENT_TIMESTAMP = "1495026000000" # Epoch milliseconds of above patch start ti
 # Protecting key from being published
 #keyDir = str(Path(os.getcwd()).parent.parent) + '\\KEY.txt'
 secretDir = str(Path(os.getcwd()).parent.parent)
+
+def windowsDirToLinux(directory):
+    directory = directory.split('\\')
+    directory = '/'.join(directory)
+    return directory
+
 try:
    f = open(secretDir+'\\KEY.txt', 'r')
    KEY = f.read()
@@ -130,9 +136,14 @@ def saveFile(path, name, format, data):
 #Loads file from given directory.
 def loadJSON(directory, file):
     directory = directory + "\\" + file + ".json"
-    with open(directory) as file:
-        data = json.load(file)
-        return data
+    try:
+        with open(directory) as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        directory = windowsDirToLinux(directory)
+        with open(directory) as file:
+            data = json.load(file)
+    return data
 
 def getChampIdToNameDict():
     return loadJSON(str(Path(os.getcwd()).parent) + "\data", 'champIdToName')
