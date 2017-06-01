@@ -2,7 +2,6 @@
 Contains core functions for LeagueOfData application
 """
 
-import ssl
 import requests
 import json
 import os
@@ -17,8 +16,8 @@ from pathlib import Path, PurePath
 
 CURRENT_SEASON = 'PRESEASON2017'
 CURRENT_PATCH_MAJOR = 7
-CURRENT_PATCH_MINOR = 10
-CURRENT_TIMESTAMP = "1495026000000" # Epoch milliseconds of above patch start time
+CURRENT_PATCH_MINOR = 11
+CURRENT_TIMESTAMP = "1496322000000" # Epoch milliseconds of above patch start time
 
 # Protecting key from being published
 #keyDir = str(Path(os.getcwd()).parent.parent) + '\\KEY.txt'
@@ -171,6 +170,6 @@ def threader(numThreads, arrayToSplit):
         i+=1
     return arrs
 
-champMasterList = getChampNameToIdDict().keys()
+champMasterList = list(getChampNameToIdDict().keys())
 
 # ID for Cryce: 24137697

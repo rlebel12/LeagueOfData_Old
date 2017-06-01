@@ -244,7 +244,7 @@ def main(region):
     crs.close()
     db.close()
     procs = []
-    arrs = threader(1,summList)
+    arrs = threader(4,summList)
     for grouping in arrs:
         p = multiprocessing.Process(target=processWorker, args=(region, grouping,))
         procs.append(p)
