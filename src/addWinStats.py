@@ -221,19 +221,13 @@ def matchesToTracker(region):
     print("Done filling tracker.")
 
 def processWorker(region, summList):
-    for each in summList:
-        try:
+    while True:
+        for each in summList:
             print("Collecting new matches for " + str(each) + "...")
             newMatches = collectMatches(each, region)
             print("\nAdding stats for new matches...\n")
             addWinStats(newMatches, region)
             sys.stdout.flush()
-        except KeyboardInterrupt:
-            print("Ending process.")
-            break
-        except:
-            print("Error encountered.  Moving to next summoner in list.")
-            continue
 
 # Start of data aggregation function, called by main module.  Gets list of high-rank summoners, and
 # feeds portions of the list to four separatred processes
