@@ -126,7 +126,7 @@ def getSummsComp(crs, region):
 
     query = '''
     SELECT playerID FROM players
-    WHERE playerRegion = %s AND (playerTier = 'CHALLENGER' OR playerTier = 'MASTER' OR playerTier = 'DIAMOND')
+    WHERE playerRegion = %s AND (playerTier = 'CHALLENGER' OR playerTier = 'MASTER')
     ORDER BY CASE
 	WHEN playerTier LIKE 'CHALLENGER' THEN 1
     WHEN playerTier LIKE 'MASTER' THEN 2
