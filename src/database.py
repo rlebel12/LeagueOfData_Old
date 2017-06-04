@@ -9,7 +9,7 @@ from Vitals import *
 def connect():
     retry = 0
     try:
-        print("Trying to form connection...")
+        #print(("Trying to form connection...")
         try:
             with open(secretDir+'\\DB.txt','r') as f:
                 lines = f.read().splitlines()
@@ -23,11 +23,11 @@ def connect():
         db = lines[4]
         connection = pymysql.connect(host=host, user=user, port=port, password=password, db=db, cursorclass=pymysql.cursors.DictCursor, autocommit=True, charset='utf8')
     except:
-        print("Connection failed.  Waiting 10 seconds, then trying again.")
+        #print(("Connection failed.  Waiting 10 seconds, then trying again.")
         time.sleep(10)
         retry = 1
     if retry == 1: connection = connect()
-    print("Returning connection.")
+    #print(("Returning connection.")
     return connection
 
 #Adds generic summoner (i.e. not Master or Challenger tier) to database

@@ -26,8 +26,8 @@ def updatePlayerRank(summList, player, found, queue, tier, baseRegion):
         action = addOrUpdateSummCRS(crs, playerID, name, tier, div, baseRegion, None)
         if action == 0: added+=1
         elif action == 1: updated+=1
-    #print("Updated: " + str(updated))
-    #print("Added: " + str(added))
+    ##print(("Updated: " + str(updated))
+    ##print(("Added: " + str(added))
     crs.close()
     db.close()
 
@@ -42,15 +42,15 @@ def getRanksFromLeague(region, player):
     if region in ['BR','OC','JP','NA','EUN','EUW','TR']: region = region + "1"
     for each in league[player]: # Only one loop
         if each['queue'] != 'RANKED_SOLO_5x5': continue
-        print("Pulling data from league.  This might take a little while...")
+        #print(("Pulling data from league.  This might take a little while...")
         tier = each['tier']
-        print(tier)
-        print("Number of entries: " + str(len(each['entries'])))
+        #print((tier)
+        #print(("Number of entries: " + str(len(each['entries'])))
 
         # Prepare for threading
         threads = []
         arrs = threader(5,each['entries'])
-        print("Creating threads to get player ranks in PID " + str(os.getpid()))
+        #print(("Creating threads to get player ranks in PID " + str(os.getpid()))
         for each in arrs:
             t = threading.Thread(target=updatePlayerRank, args=(each, player, found, queue, tier, baseRegion))
             #t.daemon = True
@@ -80,8 +80,8 @@ def getRanksFromLeague(region, player):
             action = addOrUpdateSummCRS(crs, playerID, name, tier, div, baseRegion, None)
             if action == 0: added+=1
             elif action == 1: updated+=1
-        print("Updated: " + str(updated))
-        print("Added: " + str(added))
+        #print(("Updated: " + str(updated))
+        #print(("Added: " + str(added))
         '''
 
     return found

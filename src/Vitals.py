@@ -37,48 +37,54 @@ except IOError: #For Linux
    KEY = f.read()
    f.close()
 
-# Circular buffers for checing API key restraints; Currently not used, checking HTTP headers instead
-minBuffer = [0] * 30000
-secBuffer = [0] * 500
-totalCalls = 0
-def checkRateLimits():
-    global minBuffer
-    global secBuffer
-    global totalCalls
+# Object containing circular buffers used for respecting rate limits
+class rateLimits:
+    def __init__(self):
+        self.minBuffer = [0] * 30000
+        self.secBuffer = [0] * 500
+        self.totalCalls = 0
 
-    minIndex = totalCalls % 30000
-    secIndex = totalCalls % 500
+    def checkLimits(self):
+        totalCalls = self.totalCalls
+        minBuffer = self.minBuffer
+        secBuffer = self.secBuffer
 
-    minDelta = time.time() - minBuffer[minIndex]
-    #print("10-Minute Delta: " + str(minDelta))
-    while minDelta <= 600.0:
-        timer =  600.0 - np.round(minDelta,2)
-        print("Waiting for 10minBuffer: " + str(timer) + " seconds remaining.")
-        time.sleep(600.0 - minDelta)
+        minIndex = totalCalls % 30000
+        secIndex = totalCalls % 500
+
         minDelta = time.time() - minBuffer[minIndex]
-    secDelta = time.time() - secBuffer[secIndex]
-    #print("10-Second Delta: " + str(secDelta))
-    while secDelta <= 10.0:
-        timer = 10.0 - np.round(secDelta,2)
-        print("Waiting for 10secBuffer: " + str(timer) + " seconds remaining.")
-        time.sleep(10.0 - secDelta)
+        #print("10-Minute Delta: " + str(minDelta))
+        while minDelta <= 600.0:
+            timer =  600.0 - np.round(minDelta,2)
+            print("Waiting for 10minBuffer: " + str(timer) + " seconds remaining.")
+            time.sleep(600.0 - minDelta)
+            minDelta = time.time() - minBuffer[minIndex]
         secDelta = time.time() - secBuffer[secIndex]
-    minBuffer[minIndex] = np.round(time.time(),2)
-    secBuffer[secIndex] = np.round(time.time(),2)
+        #print("10-Second Delta: " + str(secDelta))
+        while secDelta <= 10.0:
+            timer = 10.0 - np.round(secDelta,2)
+            print("Waiting for 10secBuffer: " + str(timer) + " seconds remaining.")
+            time.sleep(10.0 - secDelta)
+            secDelta = time.time() - secBuffer[secIndex]
+        self.minBuffer[minIndex] = np.round(time.time(),2)
+        self.secBuffer[secIndex] = np.round(time.time(),2)
+        self.totalCalls += 1
+        print("TOTAL CALLS: " + str(self.totalCalls))
 
 #General getter for online JSON objects.  Keeps track of total calls and prints response codes
 def getURL(url):
-    global totalCalls
-    global minBuffer
-    global secBuffer
-    #checkRateLimits()  # Using HTTP headers instead
+    #global rateLimits
+    #global totalCalls
+    #global minBuffer
+    #global secBuffer
+    #rateLimits.checkLimits()  # Using HTTP headers instead
     #certPath = '/etc/ssl/certs/DigiCert_High_Assurance_EV_Root_CA.pem'
     try:
         response = requests.get(url)
     except requests.exceptions.SSLError:
         print("SSL error encountered.  Verification off.")
         response = requests.get(url, verify=False)
-    totalCalls += 1
+    #totalCalls += 1
 
     #Double-checking rate limits using HTTP headers
     try:

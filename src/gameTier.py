@@ -81,10 +81,10 @@ def gameTierCheck(matchId, region):
     for each in response['participantIdentities']:
         playerID = each['player']['summonerId']
         player = dbm.getSummCRS(crs, playerID, region)
-        print(player)
+        #print((player)
         z = datetime.datetime.now() - player[0]['lastUpdated']
         z = z.days
-        print(z)
+        #print((z)
         input()
         if len(player) == 0 or z >= LAST_UPDATED_THRESHOLD:
             x = interfaceAPI.getRanksFromLeague(region, str(playerID))

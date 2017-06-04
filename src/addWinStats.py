@@ -32,7 +32,7 @@ def addStats(stats):
         #if True:
             try:
                 statSummary = each['statSummary']
-                print("Adding " + champ + " from " + str(key) + " to 'champMatchData'")
+                #print("Adding " + champ + " from " + str(key) + " to 'champMatchData'")
                 # Get champs
                 query = '''
                 INSERT INTO champMatchData(matchKey, characterName, playerRole, duration, result, stats) VALUES(%s,%s,%s,%s,%s,%s)
@@ -40,11 +40,11 @@ def addStats(stats):
                 crs.execute(query,(key, champ, lane, dur, win, json.dumps(statSummary)))
                 alreadyTracked.append(newStats)
             except KeyboardInterrupt:
-                print("Error adding data to character tracker.")
+                #print("Error adding data to character tracker.")
                 pass
         else:
             pass
-            #print("Data for this match/character combination already recorded.")
+            ##print("Data for this match/character combination already recorded.")
     crs.close()
     db.close()
     return
@@ -54,7 +54,7 @@ def addStats(stats):
 # Retrieves stats for every player from given match, and returns stats
 def getStats(id, region):
     if checkMatchExists(id, region) == False:
-        print("Match data for " + str(id) + " does not exist.  Adding to database...")
+        #print("Match data for " + str(id) + " does not exist.  Adding to database...")
         url = "https://" + region + ".api.riotgames.com/api/lol/" + region + "/v2.2/match/" + str(id) + "?includeTimeline=true&api_key=" + KEY
         try:
             response=getURL(url).json()
@@ -65,7 +65,7 @@ def getStats(id, region):
             patchMajor = int(version[0])
             patchMinor = int(version[1])
             if patchMajor != CURRENT_PATCH_MAJOR or patchMinor != CURRENT_PATCH_MINOR:
-                print("Game is not on current patch.")
+                #print("Game is not on current patch.")
                 return -1, -1, -1
 
             champDict = getChampIdToNameDict()
@@ -87,12 +87,12 @@ def getStats(id, region):
             db.close()
             return response, tier, key
         except AttributeError:
-            print("AttributeError")
+            #print("AttributeError")
             return -1,-1,-1
     else:
         db = connect()
         crs = db.cursor()
-        print("Match data for " + str(id) + " already exists.  Loading...")
+        #print("Match data for " + str(id) + " already exists.  Loading...")
         #match = getMatchFromID(crs,id)
         #reader = codecs.getreader("utf-8")
         #data = json.loads(match['matchData'])
@@ -105,7 +105,7 @@ def getStats(id, region):
             db.close()
             return data, tier, key
         else:
-            print("Fully added data, no need for pull matchData.")
+            #print("Fully added data, no need for pull matchData.")
             crs.close()
             db.close()
             return -1,-1,-1
@@ -124,7 +124,7 @@ def addWinStats(matches, region):
         response, tier, key = getStats(id, region)
         if response == -1: continue
         else:
-            print("Getting data for " + str(key))
+            #print("Getting data for " + str(key))
             '''roleCount = [None]*2
             for i in range(2):
                 roleCount[i]={}
@@ -180,13 +180,13 @@ def collectMatches(summonerID, region):
         if str(game['queue']) != 'TEAM_BUILDER_RANKED_SOLO' or str(game['season']) != CURRENT_SEASON:
             pass
         else:
-            print("Checking if match " + str(game['matchId']) + " already recorded.")
+            #print("Checking if match " + str(game['matchId']) + " already recorded.")
             exists = checkMatchExistsCRS(crs, str(game['matchId']), region)
             if exists == True:
-                print("Data already recorded.")
+                #print("Data already recorded.")
                 pass
             else:
-                print("Adding match " + str(game['matchId']) + " to list of new matches.")
+                #print("Adding match " + str(game['matchId']) + " to list of new matches.")
                 newMatches.append(game['matchId'])
     crs.close()
     db.close()
@@ -200,7 +200,7 @@ def matchesToTrackerWorker(matchList,region):
     for each in matchList:
         x = checkFullyAddedCharactersCRS(crs, each['matchKey'])
         if x == False: newMatches.append(each['matchID'])
-    print("Adding stats for new matches...\n")
+    #print("Adding stats for new matches...\n")
     crs.close()
     db.close()
     addWinStats(newMatches, region)
@@ -208,7 +208,7 @@ def matchesToTrackerWorker(matchList,region):
 # Used to parse data from collected matches that have not been added to champion
 # winrate table
 def matchesToTracker(region):
-    print("Collecting matches...")
+    #print("Collecting matches...")
     response = getCompMatches(region)
     arrs = threader(6,response)
     threads = []
@@ -218,14 +218,14 @@ def matchesToTracker(region):
         threads.append(t)
         t.start()
     for t in threads: t.join()
-    print("Done filling tracker.")
+    #print("Done filling tracker.")
 
 def processWorker(region, summList):
     while True:
         for each in summList:
-            print("Collecting new matches for " + str(each) + "...")
+            #print("Collecting new matches for " + str(each) + "...")
             newMatches = collectMatches(each, region)
-            print("\nAdding stats for new matches...\n")
+            #print("\nAdding stats for new matches...\n")
             addWinStats(newMatches, region)
             sys.stdout.flush()
 
