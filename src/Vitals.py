@@ -107,7 +107,7 @@ def getURL(url):
         print("Error 403.  Key potentially blacklisted.  Terminating process.")
         sys.exit()
     while response.status_code == 429:
-        print("Rate limit reached (" + str(totalCalls) + " requests). X-Rate-Limit-Count: " + str(response.headers['X-Rate-Limit-Count']))
+        print("Rate limit reached.  X-Rate-Limit-Count: " + str(response.headers['X-Rate-Limit-Count']))
         if 'Retry-After' in response.headers:
             timer = int(response.headers['Retry-After'])
             if timer == 0: timer = 2
@@ -120,19 +120,18 @@ def getURL(url):
         response = requests.get(url)
         totalCalls += 1
     while response.status_code == 500 or response.status_code == 503:
-        print("Riot-side error " + str(response.status_code) + " (" + str(totalCalls) + " requests).  Waiting 10 seconds, then trying again...")
+        print("Riot-side error " + str(response.status_code) + ".  Waiting 10 seconds, then trying again...")
         time.sleep(10)
-        checkRateLimits()
+        #checkRateLimits()
         response = requests.get(url)
-        totalCalls += 1
+        #totalCalls += 1
     if response.status_code == 404:
         print("404: Not Found.")
         return None
     while response.status_code != 200:
-        print("Other error: " + str(response.status_code) + " (" + str(totalCalls) + " requests).  Trying again in 10 seconds...")
-        print(url)
+        print("Other error: " + str(response.status_code) + ".  Trying again in 10 seconds...")
         time.sleep(10)
-        checkRateLimits()
+        #checkRateLimits()
         response = requests.get(url)
         totalCalls += 1
     return response
