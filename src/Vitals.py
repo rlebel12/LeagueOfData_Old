@@ -18,6 +18,8 @@ CURRENT_SEASON = 'PRESEASON2017'
 CURRENT_PATCH_MAJOR = 7
 CURRENT_PATCH_MINOR = 11
 CURRENT_TIMESTAMP = "1496322000000" # Epoch milliseconds of above patch start time
+LIMIT_10_SECOND = 500
+LIMIT_10_MINUTE = 30000
 
 # Protecting key from being published
 #keyDir = str(Path(os.getcwd()).parent.parent) + '\\KEY.txt'
@@ -40,8 +42,8 @@ except IOError: #For Linux
 # Object containing circular buffers used for respecting rate limits
 class rateLimits:
     def __init__(self):
-        self.minBuffer = [0] * 30000
-        self.secBuffer = [0] * 500
+        self.minBuffer = [0] * LIMIT_10_MINUTE
+        self.secBuffer = [0] * LIMIT_10_SECOND
         self.totalCalls = 0
 
     def checkLimits(self):
@@ -49,8 +51,8 @@ class rateLimits:
         minBuffer = self.minBuffer
         secBuffer = self.secBuffer
 
-        minIndex = totalCalls % 30000
-        secIndex = totalCalls % 500
+        minIndex = totalCalls % LIMIT_10_MINUTE
+        secIndex = totalCalls % LIMIT_10_SECOND
 
         minDelta = time.time() - minBuffer[minIndex]
         #print("10-Minute Delta: " + str(minDelta))
@@ -94,13 +96,11 @@ def getURL(url):
         limits = []
         for each in limitCount:
             limits.append(each.split(':'))
-        for each in limits:
-            if each[0] == each[1]:
-                if each[1] == '10':
-                    print('About to hit 10-second rate limit.  Sleeping for 0.1 seconds.')
-                    print(response.headers['X-Method-Rate-Limit-Count'])
-                    time.sleep(0.1)
-                elif each[1] == '600':
+        if limitCount[0][0] == LIMIT_10_SECOND:
+            print('About to hit 10-second rate limit.  Sleeping for 0.1 seconds.')
+            print(response.headers['X-Method-Rate-Limit-Count'])
+            time.sleep(0.1)
+        if limitCount[1][0] == LIMIT_10_MINUTE:
                     print('About to hit 10-minute rate limit.  Sleeping for 10 seconds.')
                     print(response.headers['X-Method-Rate-Limit-Count'])
                     time.sleep(10)
