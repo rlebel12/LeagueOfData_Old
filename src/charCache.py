@@ -73,54 +73,63 @@ def partitionDuration(time, win): #a:0-25, b: 25-30, c: 35-40, d: 40-45, e: 45+
 
 def createCharacterCharts(arr, group):
     #champDict = getIDChampDict()
-    region = 'KR'
     wantedStatKeys = ['kills','deaths','assists','totalDamageDealtToChampions','largestMultiKill','largestKillingSpree','towerKills','totalTimeCrowdControlDealt','goldEarned','minionsKilled','neutralMinionsKilledTeamJungle','neutralMinionsKilledEnemyJungle','totalHeal','totalDamageTaken']
-    for characterName in arr:
-        print("Updating " + characterName)
-        #champId = int(champDict[characterName])
-        db = connect()
-        crs = db.cursor()
-        matches = getCompMatchesByChampCRS(crs, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR,region,characterName)
-        timeTotal = {}
-        winTotal = {}
-        statSummary = {}
-        winCount = 0.0
-        print("Matches this patch for " + characterName + ": " + str(len(matches)))
-        for match in matches:
-            matchKey = match['matchKey']
+    for region in ['KR','NA']:
+        for characterName in arr:
+            print("Updating " + characterName)
+            #champId = int(champDict[characterName])
+            db = connect()
+            crs = db.cursor()
+            matches = getCompMatchesByChampCRS(crs, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR,region,characterName)
+            timeTotal = {}
+            winTotal = {}
+            statSummary = {}
+            winCount = 0.0
+            print("Matches this patch for " + characterName + ": " + str(len(matches)))
+            if(len(matches)) != 0:
+                for match in matches:
+                    matchKey = match['matchKey']
 
-            query = '''
-            SELECT characterName, duration, result, stats FROM champMatchData
-            WHERE matchKey = %s AND characterName = %s;
-            '''
-            crs.execute(query,(matchKey,characterName))
-            results = crs.fetchall()
-            if len(results) != 0:
-                createStatSummary(statSummary, json.loads(results[0]['stats']))
-                winCount = createNewCharacterCharts(crs, results, group, timeTotal, winTotal, winCount)
-                #print(characterName + ": " + str(timeTotal) + ", " + str(winTotal))
-        numMatches = len(statSummary['kills'])
-        for key in statSummary.keys():
-            total = 0.0
-            for datum in statSummary[key]:
-                total+=datum
-            statSummary[key] = total/numMatches
-            #print(key + ": " + str(statSummary[key]))
-        totalRatio = winCount / len(winTotal[characterName])
-        #print(characterName + ": " + str(len(winTotal[characterName])) + " matches, " + str(winCount) + " wins. Ratio: " + str(totalRatio))
-        data, length = setupGraph(group, True, timeTotal, winTotal)
-        query = '''SELECT * FROM charCache WHERE characterName = %s AND patchMajor = %s AND patchMinor = %s AND region = %s'''
-        crs.execute(query,(characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region))
-        results = crs.fetchall()
-        statSummary = json.dumps(statSummary)
-        if len(results) == 0:
-            query = '''INSERT INTO charCache (characterName, patchMajor, patchMinor, durWRSize, durWRStats, totalWRStats, statSummary, region) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)'''
-            crs.execute(query,(characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, length, str(data), totalRatio, statSummary, region))
-        else:
-            query = '''UPDATE charCache SET durWRSize=%s, durWRStats=%s, totalWRStats=%s, statSummary=%s, lastUpdated=CURRENT_TIMESTAMP WHERE characterName=%s AND patchMajor = %s AND patchMinor = %s AND region = %s'''
-            crs.execute(query,(length, str(data), totalRatio, statSummary, characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region))
-        crs.close()
-        db.close()
+                    query = '''
+                    SELECT characterName, duration, result, stats FROM champMatchData
+                    WHERE matchKey = %s AND characterName = %s;
+                    '''
+                    crs.execute(query,(matchKey,characterName))
+                    results = crs.fetchall()
+                    if len(results) != 0:
+                        createStatSummary(statSummary, json.loads(results[0]['stats']))
+                        winCount = createNewCharacterCharts(crs, results, group, timeTotal, winTotal, winCount)
+                        #print(characterName + ": " + str(timeTotal) + ", " + str(winTotal))
+                numMatches = len(statSummary['kills'])
+                for key in statSummary.keys():
+                    total = 0.0
+                    for datum in statSummary[key]:
+                        total+=datum
+                    statSummary[key] = total/numMatches
+                    #print(key + ": " + str(statSummary[key]))
+                totalRatio = winCount / len(winTotal[characterName])
+                #print(characterName + ": " + str(len(winTotal[characterName])) + " matches, " + str(winCount) + " wins. Ratio: " + str(totalRatio))
+                data, length = setupGraph(group, True, timeTotal, winTotal)
+                query = '''SELECT * FROM charCache WHERE characterName = %s AND patchMajor = %s AND patchMinor = %s AND region = %s'''
+                crs.execute(query,(characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region))
+                results = crs.fetchall()
+                statSummary = json.dumps(statSummary)
+                if len(results) == 0:
+                    query = '''INSERT INTO charCache (characterName, patchMajor, patchMinor, durWRSize, durWRStats, totalWRStats, statSummary, region) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)'''
+                    crs.execute(query,(characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, length, str(data), totalRatio, statSummary, region))
+                else:
+                    query = '''UPDATE charCache SET durWRSize=%s, durWRStats=%s, totalWRStats=%s, statSummary=%s, lastUpdated=CURRENT_TIMESTAMP WHERE characterName=%s AND patchMajor = %s AND patchMinor = %s AND region = %s'''
+                    crs.execute(query,(length, str(data), totalRatio, statSummary, characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region))
+
+            else:
+                query = '''SELECT COUNT(*) FROM charCache WHERE characterName = %s AND patchMajor = %s AND patchMinor = %s AND region = %s'''
+                crs.execute(query,(characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region))
+                results = crs.fetchall()[0]
+                if results == 0:
+                    query = '''INSERT INTO charCache(characterName, patchMajor, patchMinor, totalWRStats, region) VALUES (%s, %s, %s, %s, %s)'''
+                    crs.execute(query,(characterName, CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, 0, region))
+            crs.close()
+            db.close()
 
 if __name__ == '__main__':
     arrs = threader(10,champMasterList)

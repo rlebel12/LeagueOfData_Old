@@ -81,7 +81,7 @@ def getURL(url):
     #certPath = '/etc/ssl/certs/DigiCert_High_Assurance_EV_Root_CA.pem'
     try:
         response = requests.get(url)
-    except requests.exceptions.SSLError:
+    except:
         print("SSL error encountered.  Verification off.")
         response = requests.get(url, verify=False)
     #totalCalls += 1

@@ -333,5 +333,5 @@ def getCompMatchesByChampCRS(crs, patchMajor, patchMinor, region, characterName)
     (playerChamp_0 = %s OR playerChamp_1 = %s OR playerChamp_2 = %s OR playerChamp_3 = %s OR playerChamp_4 = %s OR playerChamp_5 = %s OR
     playerChamp_6 = %s OR playerChamp_7 = %s OR playerChamp_8 = %s OR playerChamp_9 = %s)
     ORDER BY matchKey DESC;'''
-    crs.execute(query,(CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, 'NA', characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName))
+    crs.execute(query,(CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName))
     return crs.fetchall()
