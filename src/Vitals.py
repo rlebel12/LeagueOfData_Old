@@ -98,9 +98,11 @@ def getURL(url):
             if each[0] == each[1]:
                 if each[1] == '10':
                     print('About to hit 10-second rate limit.  Sleeping for 0.1 seconds.')
+                    print(response.headers['X-Method-Rate-Limit-Count'])
                     time.sleep(0.1)
                 elif each[1] == '600':
                     print('About to hit 10-minute rate limit.  Sleeping for 10 seconds.')
+                    print(response.headers['X-Method-Rate-Limit-Count'])
                     time.sleep(10)
     except KeyError: pass
 
