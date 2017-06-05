@@ -79,11 +79,12 @@ def getURL(url):
     #global secBuffer
     #rateLimits.checkLimits()  # Using HTTP headers instead
     #certPath = '/etc/ssl/certs/DigiCert_High_Assurance_EV_Root_CA.pem'
-    try:
+    '''try:
         response = requests.get(url)
     except:
         print("SSL error encountered.  Verification off.")
-        response = requests.get(url, verify=False)
+        response = requests.get(url, verify=False)'''
+    response = requests.get(url, verify=False)
     #totalCalls += 1
 
     #Double-checking rate limits using HTTP headers
