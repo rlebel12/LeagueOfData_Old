@@ -101,15 +101,15 @@ def getURL(url):
             print(response.headers['X-Method-Rate-Limit-Count'])
             time.sleep(0.1)
         if limitCount[1][0] == LIMIT_10_MINUTE:
-                    print('About to hit 10-minute rate limit.  Sleeping for 10 seconds.')
-                    print(response.headers['X-Method-Rate-Limit-Count'])
-                    time.sleep(10)
+            print('About to hit 10-minute rate limit.  Sleeping for 10 seconds.')
+            print(response.headers['X-Method-Rate-Limit-Count'])
+            time.sleep(10)
     except KeyError: pass
 
     if response.status_code == 403:
         print("Error 403.  Key potentially blacklisted.  Terminating process.")
         sys.exit()
-    while response.status_code == 429:
+    if response.status_code == 429:
         print("Rate limit reached.  X-Rate-Limit-Count: " + str(response.headers['X-Rate-Limit-Count']))
         if 'Retry-After' in response.headers:
             timer = int(response.headers['Retry-After'])
@@ -120,22 +120,22 @@ def getURL(url):
             print("Underlying service rate limit reached.  Trying again in 2 seconds...")
             time.sleep(2)
         checkRateLimits()
-        response = requests.get(url)
+        response = getURL(url)
         totalCalls += 1
-    while response.status_code == 500 or response.status_code == 503:
+    if response.status_code == 500 or response.status_code == 503:
         print("Riot-side error " + str(response.status_code) + ".  Waiting 10 seconds, then trying again...")
         time.sleep(10)
         #checkRateLimits()
-        response = requests.get(url)
+        response = getURL(url)
         #totalCalls += 1
     if response.status_code == 404:
         print("404: Not Found.")
         return None
-    while response.status_code != 200:
+    if response.status_code != 200:
         print("Other error: " + str(response.status_code) + ".  Trying again in 10 seconds...")
         time.sleep(10)
         #checkRateLimits()
-        response = requests.get(url)
+        response = getURL(url)
         totalCalls += 1
     return response
 
