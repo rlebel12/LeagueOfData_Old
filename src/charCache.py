@@ -76,7 +76,6 @@ def createCharacterCharts(arr, group):
     wantedStatKeys = ['kills','deaths','assists','totalDamageDealtToChampions','largestMultiKill','largestKillingSpree','towerKills','totalTimeCrowdControlDealt','goldEarned','minionsKilled','neutralMinionsKilledTeamJungle','neutralMinionsKilledEnemyJungle','totalHeal','totalDamageTaken']
     for region in ['KR','NA']:
         for characterName in arr:
-            print("Updating " + characterName)
             #champId = int(champDict[characterName])
             db = connect()
             crs = db.cursor()
@@ -131,7 +130,7 @@ def createCharacterCharts(arr, group):
             crs.close()
             db.close()
 
-if __name__ == '__main__':
+def main():
     arrs = threader(10,champMasterList)
     group = 'COMPETITIVE'
     threads = []

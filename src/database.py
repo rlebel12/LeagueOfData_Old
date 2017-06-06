@@ -30,23 +30,35 @@ def connect():
     #print(("Returning connection.")
     return connection
 
+def execute(*args):
+    crs = args[0]
+    query = args[1]
+    print("Query: " + query)
+    try:
+        if len(args) > 2:
+            crs.execute(query, args[2])
+        else:
+            crs.execute(query)
+    except Exception as e:
+        print(e)
+
 #Adds generic summoner (i.e. not Master or Challenger tier) to database
 def addSumm(crs, id, name, tier, div, region):
     champsPlayed = '{"1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0, "7": 0, "8": 0, "9": 0, "10": 0, "11": 0, "12": 0, "13": 0, "14": 0, "15": 0, "16": 0, "17": 0, "18": 0, "19": 0, "20": 0, "21": 0, "22": 0, "23": 0, "24": 0, "25": 0, "26": 0, "27": 0, "28": 0, "29": 0, "30": 0, "31": 0, "32": 0, "33": 0, "34": 0, "35": 0, "36": 0, "37": 0, "38": 0, "39": 0, "40": 0, "41": 0, "42": 0, "43": 0, "44": 0, "45": 0, "48": 0, "50": 0, "51": 0, "53": 0, "54": 0, "55": 0, "56": 0, "57": 0, "58": 0, "59": 0, "60": 0, "61": 0, "62": 0, "63": 0, "64": 0, "67": 0, "68": 0, "69": 0, "72": 0, "74": 0, "75": 0, "76": 0, "77": 0, "78": 0, "79": 0, "80": 0, "81": 0, "82": 0, "83": 0, "84": 0, "85": 0, "86": 0, "89": 0, "90": 0, "91": 0, "92": 0, "96": 0, "98": 0, "99": 0, "101": 0, "102": 0, "103": 0, "104": 0, "105": 0, "106": 0, "107": 0, "110": 0, "111": 0, "112": 0, "113": 0, "114": 0, "115": 0, "117": 0, "119": 0, "120": 0, "121": 0, "122": 0, "126": 0, "127": 0, "131": 0, "133": 0, "134": 0, "136": 0, "143": 0, "150": 0, "154": 0, "157": 0, "161": 0, "163": 0, "164": 0, "201": 0, "202": 0, "203": 0, "222": 0, "223": 0, "236": 0, "238": 0, "240": 0, "245": 0, "254": 0, "266": 0, "267": 0, "268": 0, "412": 0, "420": 0, "421": 0, "427": 0, "429": 0, "432": 0}'
     insert = 'INSERT INTO players(playerID, playerName, playerTier, playerDivision, playerRegion, champsPlayed) VALUES (%s, %s, %s, %s, %s, %s);'
-    crs.execute(insert, (id, name, tier, div, region, champsPlayed))
+    execute(crs, insert, (id, name, tier, div, region, champsPlayed))
 
 def addSummCRS(crs, id, name, tier, div, region, mastery):
     champsPlayed = '{"1": 0, "2": 0, "3": 0, "4": 0, "5": 0, "6": 0, "7": 0, "8": 0, "9": 0, "10": 0, "11": 0, "12": 0, "13": 0, "14": 0, "15": 0, "16": 0, "17": 0, "18": 0, "19": 0, "20": 0, "21": 0, "22": 0, "23": 0, "24": 0, "25": 0, "26": 0, "27": 0, "28": 0, "29": 0, "30": 0, "31": 0, "32": 0, "33": 0, "34": 0, "35": 0, "36": 0, "37": 0, "38": 0, "39": 0, "40": 0, "41": 0, "42": 0, "43": 0, "44": 0, "45": 0, "48": 0, "50": 0, "51": 0, "53": 0, "54": 0, "55": 0, "56": 0, "57": 0, "58": 0, "59": 0, "60": 0, "61": 0, "62": 0, "63": 0, "64": 0, "67": 0, "68": 0, "69": 0, "72": 0, "74": 0, "75": 0, "76": 0, "77": 0, "78": 0, "79": 0, "80": 0, "81": 0, "82": 0, "83": 0, "84": 0, "85": 0, "86": 0, "89": 0, "90": 0, "91": 0, "92": 0, "96": 0, "98": 0, "99": 0, "101": 0, "102": 0, "103": 0, "104": 0, "105": 0, "106": 0, "107": 0, "110": 0, "111": 0, "112": 0, "113": 0, "114": 0, "115": 0, "117": 0, "119": 0, "120": 0, "121": 0, "122": 0, "126": 0, "127": 0, "131": 0, "133": 0, "134": 0, "136": 0, "143": 0, "150": 0, "154": 0, "157": 0, "161": 0, "163": 0, "164": 0, "201": 0, "202": 0, "203": 0, "222": 0, "223": 0, "236": 0, "238": 0, "240": 0, "245": 0, "254": 0, "266": 0, "267": 0, "268": 0, "412": 0, "420": 0, "421": 0, "427": 0, "429": 0, "432": 0}'
     insert = 'INSERT INTO players(playerID, playerName, playerTier, playerDivision, playerRegion, champsPlayed, champMastery) VALUES (%s, %s, %s, %s, %s, %s, %s);'
-    crs.execute(insert, (id, name, tier, div, region, champsPlayed, mastery))
+    execute(crs, insert, (id, name, tier, div, region, champsPlayed, mastery))
 
 def addOrUpdateSumm(id, name, tier, div, region):
     select = 'SELECT playerID FROM players WHERE playerID = %s AND playerRegion = %s LIMIT 1'
     db = connect()
     crs = db.cursor()
 
-    crs.execute(select,(id,region))
+    execute(crs, select,(id,region))
     results = crs.fetchall()
     if len(results) == 0:
         addSummCRS(crs, id, name, tier, div, region)
@@ -57,7 +69,7 @@ def addOrUpdateSumm(id, name, tier, div, region):
         SET playerName = %s, playerTier = %s, playerDivision = %s
         WHERE playerID = %s AND playerRegion = %s
         '''
-        crs.execute(update,(name,tier,div,id,region))
+        execute(crs, update,(name,tier,div,id,region))
         action = 1
     crs.close()
     db.close()
@@ -66,7 +78,7 @@ def addOrUpdateSumm(id, name, tier, div, region):
 def addOrUpdateSummCRS(crs, id, name, tier, div, region, mastery):
     select = 'SELECT playerID FROM players WHERE playerID = %s AND playerRegion = %s LIMIT 1'
 
-    crs.execute(select,(id,region))
+    execute(crs, select,(id,region))
     results = crs.fetchall()
     if len(results) == 0:
         addSummCRS(crs, id, name, tier, div, region, mastery)
@@ -78,7 +90,7 @@ def addOrUpdateSummCRS(crs, id, name, tier, div, region, mastery):
         SET playerName = %s, playerTier = %s, playerDivision = %s, lastUpdated = %s, champMastery = %s
         WHERE playerID = %s AND playerRegion = %s
         '''
-        crs.execute(update,(name,tier,div,datetime.datetime.now(),mastery,id,region))
+        execute(crs, update,(name,tier,div,datetime.datetime.now(),mastery,id,region))
         action = 1
     return action
 
@@ -90,7 +102,7 @@ def getSumm(id, region):
     WHERE playerID = %s AND playerRegion = %s
     LIMIT 1
     '''
-    crs.execute(query,(id,region))
+    execute(crs, query,(id,region))
     response = crs.fetchall()
     crs.close()
     db.close()
@@ -102,7 +114,7 @@ def getSummCRS(crs, id, region):
     WHERE playerID = %s AND playerRegion = %s
     LIMIT 1
     '''
-    crs.execute(query,(id,region))
+    execute(crs, query,(id,region))
     response = crs.fetchall()
     return response
 
@@ -114,7 +126,7 @@ def getSumms(crs, region):
     SELECT * FROM players
     WHERE playerRegion = %s
     '''
-    crs.execute(query,(region))
+    execute(crs, query,(region))
     summs = crs.fetchall()
     for each in summs:
         summList.append(each['playerID'])
@@ -134,7 +146,7 @@ def getSummsComp(crs, region):
     ELSE 4
     END, lastUpdated ASC;
     '''
-    crs.execute(query,(region))
+    execute(crs, query,(region))
     summs = crs.fetchall()
     for each in summs:
         summList.append(each['playerID'])
@@ -147,7 +159,7 @@ def getSummsFromTier(crs,tier):
     SELECT * FROM players
     WHERE playerTier = %s
     '''
-    crs.execute(query,(tier))
+    execute(crs, query,(tier))
     for each in crs:
         summList.append(each['playerName'])
     return summList
@@ -161,7 +173,7 @@ def getMatches(crs):
     ORDER BY matchID;
     '''
 
-    crs.execute(query)
+    execute(crs, query)
     matches = crs.fetchall()
     for each in matches:
         matchList.append(each['matchKey'])
@@ -176,7 +188,7 @@ def getCompMatches(region):
     AND patchMajor = %s AND patchMinor = %s AND region = %s
     ORDER BY dateAdded DESC
     '''
-    crs.execute(query,(CURRENT_PATCH_MAJOR,CURRENT_PATCH_MINOR,region))
+    execute(crs, query,(CURRENT_PATCH_MAJOR,CURRENT_PATCH_MINOR,region))
     response = crs.fetchall()
     crs.close()
     db.close()
@@ -188,7 +200,7 @@ def getMatchDataCRS(crs, key):
     WHERE matchKey = %s
     LIMIT 1;
     '''
-    crs.execute(query,(key))
+    execute(crs, query,(key))
     return json.loads(crs.fetchall()[0]['matchData'])
 
 #Adds match to database
@@ -198,7 +210,7 @@ def addMatch(id, rank, patchMajor, patchMinor, region, data):
     insert = '''
     INSERT INTO matches(matchID, matchRank, patchMajor, patchMinor, region, matchData) VALUES (%s,%s,%s,%s,%s,%s);
     '''
-    crs.execute(insert,(id, rank, patchMajor, patchMinor, region, data))
+    execute(crs, insert,(id, rank, patchMajor, patchMinor, region, data))
     crs.close()
     db.close()
 
@@ -210,7 +222,7 @@ def addMatchCRS(crs, id, rank, patchMajor, patchMinor, region, data, p):
     playerChamp_2, playerChamp_3, playerChamp_4, playerChamp_5, playerChamp_6, playerChamp_7,
     playerChamp_8, playerChamp_9) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s);
     '''
-    crs.execute(insert,(id, rank, patchMajor, patchMinor, region, data,
+    execute(crs, insert,(id, rank, patchMajor, patchMinor, region, data,
     p[0][0], p[1][0], p[2][0], p[3][0], p[4][0], p[5][0], p[6][0], p[7][0], p[8][0], p[9][0],
     p[0][1], p[1][1], p[2][1], p[3][1], p[4][1], p[5][1], p[6][1], p[7][1], p[8][1], p[9][1]))
     return
@@ -225,7 +237,7 @@ def checkMatchExists(id, region):
     WHERE matchID = %s AND region = %s
     LIMIT 1;
     '''
-    crs.execute(query,(id, region))
+    execute(crs, query,(id, region))
     a = crs.fetchall()
     crs.close()
     db.close()
@@ -238,7 +250,7 @@ def checkMatchExistsCRS(crs, id, region):
     WHERE matchID = %s AND region = %s
     LIMIT 1;
     '''
-    crs.execute(query,(id, region))
+    execute(crs, query,(id, region))
     a = crs.fetchall()
     if not a: return False
     else: return True
@@ -251,7 +263,7 @@ def checkSummExists(crs, id, region):
     LIMIT 1;
     '''
 
-    crs.execute(select,(id, region))
+    execute(crs, select,(id, region))
     a = crs.fetchall()
     if not a: return False
     else: return True
@@ -263,7 +275,7 @@ def getMatch(crs, key):
     WHERE matchKey = %s
     LIMIT 1;
     '''
-    crs.execute(select,(key))
+    execute(crs, select,(key))
     match = crs.fetchall()
     return match[0]
 
@@ -273,7 +285,7 @@ def getMatchFromID(crs, id):
     WHERE matchID = %s
     LIMIT 1;
     '''
-    crs.execute(select,(id))
+    execute(crs, select,(id))
     match = crs.fetchall()
     return match[0]
 
@@ -283,7 +295,7 @@ def getMatchBasicInfo(crs, id, region):
     WHERE matchID = %s AND region = %s
     LIMIT 1;
     '''
-    crs.execute(query,(id,region))
+    execute(crs, query,(id,region))
     return crs.fetchall()[0]
 
 def getSummTier(crs, id, region):
@@ -292,7 +304,7 @@ def getSummTier(crs, id, region):
     WHERE playerID = %s AND playerRegion = %s;
     '''
 
-    crs.execute(getter,(id, region))
+    execute(crs, getter,(id, region))
     tier = crs.fetchall()
     return tier[0]
 
@@ -302,7 +314,7 @@ def getSummDiv(crs, id, region):
     WHERE playerID = %s AND playerRegion = %s;
     '''
 
-    crs.execute(getter,(id, region))
+    execute(crs, getter,(id, region))
     div = crs.fetchall()
     return div[0]
 
@@ -311,7 +323,7 @@ def checkFullyAddedCharactersCRS(crs, key):
     SELECT COUNT(*) AS 'count' FROM champMatchData
     WHERE matchKey = %s GROUP BY matchKey
     '''
-    crs.execute(query,(key))
+    execute(crs, query,(key))
     response = crs.fetchall()
     if len(response)>0:
         response = response[0]
@@ -320,7 +332,7 @@ def checkFullyAddedCharactersCRS(crs, key):
 
 def getChampMasteryCRS(crs, playerID, region, champID):
     query = '''SELECT champMastery FROM players WHERE playerID = %s AND playerRegion = %s'''
-    crs.execute(query,(playerID,region))
+    execute(crs, query,(playerID,region))
     results = crs.fetchall()
     if len(results) != 0:
         results = json.loads(results[0]['champMastery'])
@@ -333,5 +345,5 @@ def getCompMatchesByChampCRS(crs, patchMajor, patchMinor, region, characterName)
     (playerChamp_0 = %s OR playerChamp_1 = %s OR playerChamp_2 = %s OR playerChamp_3 = %s OR playerChamp_4 = %s OR playerChamp_5 = %s OR
     playerChamp_6 = %s OR playerChamp_7 = %s OR playerChamp_8 = %s OR playerChamp_9 = %s)
     ORDER BY matchKey DESC;'''
-    crs.execute(query,(CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName))
+    execute(crs, query,(CURRENT_PATCH_MAJOR, CURRENT_PATCH_MINOR, region, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName, characterName))
     return crs.fetchall()

@@ -18,7 +18,7 @@ def updateSumm(playerID, region):
     WHERE playerID = %s AND playerRegion = %s
     '''
 
-    crs.execute(query,(playerID, region))
+    execute(crs, query,(playerID, region))
     temp = crs.fetchall()
     for each in temp:
         id = each['playerID']
@@ -26,7 +26,7 @@ def updateSumm(playerID, region):
         name = each['playerName'].encode('utf-8')
         if tier in ['CHALLENGER','MASTER']: pass
         print("Updating " + str(name) + ", ID: " + str(id) + ": " + tier)
-        crs.execute(update,(tier,division,name,id,region))
+        execute(crs, update,(tier,division,name,id,region))
 
     crs.close()
     db.close()
@@ -45,7 +45,7 @@ def updateSumms(region):
     WHERE playerID = %s AND playerRegion = %s
     '''
 
-    crs.execute(select,(region))
+    execute(crs, select,(region))
     summs = crs.fetchall()
     for each in summs:
         id = int(each['playerID'])
@@ -53,7 +53,7 @@ def updateSumms(region):
         #print("Old data for " + each['playerName'] + ": " + each['playerTier'] + " " + each['playerDivision'])
         name, tier, div = getPlayerInfo(id, region)
         print("New data for " + name + ": " + tier + " " + div + "\n")
-        crs.execute(update,(tier,div,name,id,region))
+        execute(crs, update,(tier,div,name,id,region))
     crs.close()
     db.close()
 
@@ -81,7 +81,7 @@ def updateTopSumms(region):
 
     print("Updating " + region + "...")
     print("Clearing old challengers and masters.")
-    crs.execute(delete,(region))
+    execute(crs, delete,(region))
     allSummoners = getSumms(crs, region)
     masters = getURL("https://" + region + ".api.pvp.net/api/lol/" + region + "/v2.5/league/master?type=RANKED_SOLO_5x5&api_key=" + KEY).json()
     for each in masters['entries']:
@@ -89,11 +89,11 @@ def updateTopSumms(region):
         name = each['playerOrTeamName']
         id = int(each['playerOrTeamId'])
         if id in allSummoners:
-            crs.execute(update,(tier, name, id))
+            execute(crs, update,(tier, name, id))
             updated+=1
         else:
             allSummoners.append(id)
-            crs.execute(add,(id, name, tier, region))
+            execute(crs, add,(id, name, tier, region))
             added+=1
     print("Masters updated: " + str(updated))
     print("Masters added: " + str(added))
@@ -104,11 +104,11 @@ def updateTopSumms(region):
         name = each['playerOrTeamName']
         id = int(each['playerOrTeamId'])
         if id in allSummoners:
-            crs.execute(update,(tier, name, id))
+            execute(crs, update,(tier, name, id))
             updated+=1
         else:
             allSummoners.append(id)
-            crs.execute(add,(id, name, tier, region))
+            execute(crs, add,(id, name, tier, region))
             added+=1
     print("Challengers updated: " + str(updated))
     print("Challengers added: " + str(added))
@@ -124,7 +124,7 @@ def getCharacterTuples():
     SELECT matchKey, characterName FROM champMatchData
     ORDER BY matchKey'''
 
-    crs.execute(query)
+    execute(crs, query)
     results = crs.fetchall()
     crs.close()
     db.close()
@@ -138,7 +138,7 @@ def getHeraldEntities():
     SELECT matchKey FROM winlossheraldtracker
     ORDER BY matchKey'''
 
-    crs.execute(query)
+    execute(crs, query)
     results = crs.fetchall()
     crs.close()
     db.close()
@@ -155,7 +155,7 @@ def getWardKeys():
     SELECT matchKey FROM wardWR
     ORDER BY matchKey'''
 
-    crs.execute(query)
+    execute(crs, query)
     results = crs.fetchall()
     crs.close()
     db.close()
@@ -172,7 +172,7 @@ def getHeraldKeys():
     SELECT matchKey FROM heraldWR
     ORDER BY matchKey'''
 
-    crs.execute(query)
+    execute(crs, query)
     results = crs.fetchall()
     crs.close()
     db.close()

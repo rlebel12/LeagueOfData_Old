@@ -6,6 +6,7 @@ from Vitals import *
 from database import *
 import updateDatabase as updb
 import addWinStats
+import charCache
 
 # Used for the counting option listed below
 def count():
@@ -30,14 +31,15 @@ def count():
 
 if __name__ == '__main__':
     while(1):
-        numOptions = 6
+        numOptions = 7
         print("\nOptions: ")
         print("[1]: Add match data")
         print("[2]: Update Challenger and Master tiers")
         print("[3]: Update player information")
         print("[4]: Fill character tracker from matches")
         print("[5]: Count recorded matches and players")
-        print("[6]: Exit")
+        print("[6]: Fill character cache")
+        print("[" + str(numOptions) + "]: Exit")
 
         choice = int(input("\nPlease enter a choice: "))
         while choice < 1 or choice > numOptions: choice = int(input("Invalid choice.  Please try again: "))
@@ -74,6 +76,8 @@ if __name__ == '__main__':
                 pass
         elif choice == 5:
             count()
+        elif choice == 6:
+            charCache.main()
         elif choice == numOptions:
             sys.exit()
         print()
