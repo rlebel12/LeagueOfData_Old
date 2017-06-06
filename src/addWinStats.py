@@ -37,7 +37,10 @@ def addStats(stats):
                 query = '''
                 INSERT INTO champMatchData(matchKey, characterName, playerRole, duration, result, stats) VALUES(%s,%s,%s,%s,%s,%s)
                 '''
-                crs.execute(query,(key, champ, lane, dur, win, json.dumps(statSummary)))
+                try:
+                    crs.execute(query,(key, champ, lane, dur, win, json.dumps(statSummary)))
+                except pymysql.err.IntegrityError:
+                    pass
                 alreadyTracked.append(newStats)
             except KeyboardInterrupt:
                 #print("Error adding data to character tracker.")
